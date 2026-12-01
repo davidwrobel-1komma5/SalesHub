@@ -1307,3 +1307,41 @@ input[type="range"]:disabled { cursor: not-allowed; opacity: 0.45; }
   .result-panel { position: static; background: white; color: black; }
   .result-panel * { color: black !important; }
 }
+
+/* TE-Terminbuchung: PLZ-Abfrage, Warenkorb-Auswahl, Ergebnis */
+.te-form { max-width: 760px; padding: 32px 36px; }
+.te-form h2 { margin-bottom: 14px; font-size: 1.35rem; }
+.te-zip-field { max-width: 280px; }
+.te-zip-field .input { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.te-cart { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+.choice-tile { position: relative; display: flex; min-height: 64px; align-items: center; gap: 14px; border: 1px solid #BDBDBD; border-radius: var(--radius-md); background: white; padding: 12px 16px; cursor: pointer; transition: border-color var(--response-ui) var(--ease-settle), background-color var(--response-ui) var(--ease-settle); }
+.choice-tile:hover { border-color: #828282; }
+.choice-tile input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice-tile__box { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border: 2px solid #828282; border-radius: 7px; background: white; }
+.choice-tile__box::after { content: ""; width: 10px; height: 6px; margin-top: -2px; border-bottom: 2.5px solid white; border-left: 2.5px solid white; opacity: 0; transform: rotate(-45deg); }
+.choice-tile__text strong { display: block; color: var(--ink); }
+.choice-tile__text small { color: var(--muted); font-size: 0.82rem; }
+.choice-tile:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.choice-tile:has(input:checked) .choice-tile__box { border-color: var(--brand); background: var(--brand); }
+.choice-tile:has(input:checked) .choice-tile__box::after { opacity: 1; }
+.choice-tile:has(input:focus-visible) { box-shadow: var(--focus); border-color: var(--brand); }
+.te-form__action { margin-top: 30px; }
+.te-result { margin-top: 28px; outline: none; }
+.te-result__head { margin-bottom: 18px; }
+.te-result__head h2 { margin-bottom: 4px; color: var(--brand); }
+.te-result__head p:not(.eyebrow) { margin: 0; color: var(--muted); }
+.booking-links--single { grid-template-columns: 1fr; }
+@media (max-width: 640px) { .te-form { padding: 24px 20px; } }
+
+.te-followup { margin-top: 22px; padding: 0; border: 0; min-inline-size: 0; }
+.te-followup[hidden] { display: none; }
+.te-followup .te-cart { max-width: 460px; }
+.choice-tile--radio .choice-tile__box { border-radius: 50%; }
+.choice-tile--radio .choice-tile__box::after { width: 10px; height: 10px; margin: 0; border: 0; border-radius: 50%; background: white; transform: none; }
+
+.te-embed { margin-top: 24px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: white; }
+.te-embed[hidden] { display: none; }
+.te-embed__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 12px 16px 12px 20px; }
+.te-embed__frame { display: block; width: 100%; height: 760px; border: 0; }
+.te-newtab { display: inline-block; margin-top: 10px; color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 640px) { .te-embed__frame { height: 680px; } }

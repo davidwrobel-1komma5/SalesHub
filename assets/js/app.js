@@ -49,7 +49,7 @@ const navigation = [
     label: 'Intern',
     icon: icons.lock,
     children: [
-      { id: 'te-booking', href: ROOT + 'tools/te-buchung.html', label: 'TE Buchung' },
+      { id: 'te-scheduling', href: ROOT + 'tools/te-terminbuchung.html', label: 'TE-Terminbuchung' },
     ],
   },
 ];

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Termin zur technischen Erfassung für Kunden buchen: nach PLZ und Warenkorb zum passenden Kalender.">
+  <title>TE-Terminbuchung | 1KOMMA5°</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css?v=20261201-te">
+  <script src="../assets/js/app.js?v=20261020-brand" defer></script>
+  <script src="../assets/js/te-plz-gebiete.js?v=20261201-te" defer></script>
+  <script src="../assets/js/te-terminbuchung.js?v=20261201-te" defer></script>
+</head>
+<body data-page="te-scheduling">
+  <main class="content" id="main-content" tabindex="-1">
+    <div class="content-inner internal-page">
+      <header class="page-header">
+        <p class="eyebrow">Intern · Terminplanung</p>
+        <h1>Termin zur technischen Erfassung buchen.</h1>
+        <p>Gib die Postleitzahl des Kunden ein und wähle, was im Warenkorb ist. Du bekommst direkt den passenden Kalender für den richtigen Standort.</p>
+      </header>
+
+      <form class="card te-form" id="te-form" novalidate>
+        <section class="form-section" aria-labelledby="te-step-zip">
+          <p class="eyebrow">Schritt 1</p>
+          <h2 id="te-step-zip">Wo wohnt der Kunde?</h2>
+          <div class="field te-zip-field">
+            <label for="te-zip">Postleitzahl des Installationsorts</label>
+            <input class="input" id="te-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 48143" aria-describedby="te-zip-error" required>
+            <p class="field-error" id="te-zip-error" role="alert"></p>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="te-step-cart">
+          <p class="eyebrow">Schritt 2</p>
+          <h2 id="te-step-cart">Was ist im Warenkorb?</h2>
+          <p class="field-hint">Mehrfachauswahl möglich. Pro Produkt gibt es einen eigenen Termin.</p>
+          <div class="te-cart" id="te-cart" role="group" aria-label="Produkte im Warenkorb"></div>
+          <p class="field-error" id="te-cart-error" role="alert"></p>
+          <div id="te-followups"></div>
+        </section>
+
+        <div class="te-form__action">
+          <button class="button" type="submit">Passenden Termin-Link anzeigen <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </form>
+
+      <section class="te-result" id="te-result" tabindex="-1" aria-live="polite" hidden></section>
+
+      <footer class="footer">1KOMMA5° · Gemeinsam zur passenden Energielösung</footer>
+    </div>
+  </main>
+</body>
+</html>
