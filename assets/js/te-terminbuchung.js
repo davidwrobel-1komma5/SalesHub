@@ -8,6 +8,12 @@ const TE_CONFIG = {
   // Ansprechperson für PLZ außerhalb von Kern- und Randgebiet.
   contact: { name: 'Lukas Höring' },
 
+  // Produkte, für die aktuell keine TE gebucht werden kann (kein Kalender, nur Hinweis).
+  unavailableNotice: {
+    contact: 'Lukas Heidrich',
+    disclaimer: 'Informiere den Kunden darüber. Buche für die Klimaanlage keine technische Erfassung über die Wärmepumpe, da dieser Termin sonst wieder abgesagt werden muss.',
+  },
+
   // Standorte. Welche PLZ zu welchem Standort gehört, steht in te-plz-gebiete.js.
   regions: {
     muenster: { label: 'Münster' },
@@ -43,6 +49,11 @@ const TE_CONFIG = {
         muenster: 'https://calendly.com/d/d2hy-7ty-d3d/1komma5-munster-technische-erfassung-warmepumpe',
         moehnesee: 'https://calendly.com/d/d3rn-8kp-fgx/1komma5-mohnesee-technische-erfassung-warmepumpe',
       },
+    },
+    klima: {
+      label: 'Klimaanlage',
+      title: 'Technische Erfassung Klimaanlage',
+      unavailable: { availableFrom: 'März 2027' },
     },
     // Weitere Produkte (z. B. Speicher, Wallbox) hier ergänzen – erscheinen automatisch im Warenkorb.
   },
@@ -135,7 +146,34 @@ function missingFollowUps(regionKey, productKeys) {
     .filter((f) => f && f.regions.includes(regionKey) && !form.querySelector(`input[name="${f.id}"]:checked`));
 }
 
-function showResult(area, productKeys) {
+// Hinweis für Produkte, die aktuell nicht terminiert werden können (z. B. Klimaanlage).
+function unavailableHtml(keys) {
+  if (!keys.length) return '';
+  const n = TE_CONFIG.unavailableNotice;
+  const cards = keys.map((key) => {
+    const product = TE_CONFIG.products[key];
+    return `
+      <article class="card card--quiet">
+        <span class="badge badge--internal">${product.label}</span>
+        <h3>Aktuell keine Terminbuchung möglich</h3>
+        <p>Für die ${product.title} können aktuell noch keine Termine vereinbart werden. Die Möglichkeit wird voraussichtlich ab ${product.unavailable.availableFrom} bestehen.</p>
+        <p>Bei Rückfragen wende dich an ${escapeHtml(n.contact)}.</p>
+      </article>`;
+  }).join('');
+  return `
+    <div class="te-unavailable">
+      <div class="grid ${keys.length > 1 ? 'grid--2' : ''}">${cards}</div>
+      <div class="notice" role="alert">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5M12 18h.01"/></svg>
+        <div>
+          <strong>Wichtig</strong>
+          <p>${escapeHtml(n.disclaimer)}</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+function showResult(area, productKeys, extraHtml) {
   const regionKey = area.region;
   const region = TE_CONFIG.regions[regionKey];
   const cards = productKeys.map((key) => {
@@ -167,6 +205,7 @@ function showResult(area, productKeys) {
     : `<p class="eyebrow">Zuständiger Standort</p><h2>${region.label}</h2><p>PLZ ${escapeHtml(zipInput.value)} (${escapeHtml(area.ort)}) gehört zum Gebiet ${region.label}.</p>`;
 
   resultBox.innerHTML = `
+    ${extraHtml || ''}
     ${outerNotice}
     <div class="te-result__head">${head}</div>
     <div class="grid ${productKeys.length > 1 ? 'grid--2' : ''}">${cards}</div>
@@ -176,8 +215,9 @@ function showResult(area, productKeys) {
   resultBox.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
 }
 
-function showOutOfArea() {
+function showOutOfArea(extraHtml) {
   resultBox.innerHTML = `
+    ${extraHtml || ''}
     <div class="notice" role="status">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
       <div>
@@ -225,16 +265,28 @@ form.addEventListener('submit', (event) => {
     return;
   }
 
+  const unavailable = selected.filter((k) => TE_CONFIG.products[k].unavailable);
+  const bookable = selected.filter((k) => !TE_CONFIG.products[k].unavailable);
+  const extra = unavailableHtml(unavailable);
+
+  // Nur nicht buchbare Produkte (z. B. nur Klimaanlage): kein Standort nötig.
+  if (!bookable.length) {
+    resultBox.innerHTML = extra;
+    resultBox.hidden = false;
+    resultBox.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    return;
+  }
+
   const area = findArea(zip);
   followUps.querySelectorAll('[data-error]').forEach((el) => { el.textContent = ''; });
-  const missing = area ? missingFollowUps(area.region, selected) : [];
+  const missing = area ? missingFollowUps(area.region, bookable) : [];
   if (missing.length) {
     missing.forEach((f) => { followUps.querySelector(`[data-error="${f.id}"]`).textContent = 'Bitte eine Antwort auswählen.'; });
     resultBox.hidden = true;
     return;
   }
-  if (area) showResult(area, selected);
-  else showOutOfArea();
+  if (area) showResult(area, bookable, extra);
+  else showOutOfArea(extra);
 });
 
 zipInput.addEventListener('input', () => {
