@@ -1347,3 +1347,6 @@ input[type="range"]:disabled { cursor: not-allowed; opacity: 0.45; }
 @media (max-width: 640px) { .te-embed__frame { height: 680px; } }
 
 .te-unavailable { display: grid; gap: 16px; margin-bottom: 28px; }
+
+.te-estimate { margin: 0.75rem 0 0; color: var(--aubergine, #5C068C); }
+.te-estimate-note { margin-top: 1rem; }

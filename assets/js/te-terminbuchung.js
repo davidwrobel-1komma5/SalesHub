@@ -14,6 +14,14 @@ const TE_CONFIG = {
     disclaimer: 'Informiere den Kunden darüber. Buche für die Klimaanlage keine technische Erfassung über die Wärmepumpe, da dieser Termin sonst wieder abgesagt werden muss.',
   },
 
+  // Hochrechnung der Installations-KW.
+  // Basis = frühester TE-Termin (heute + teWaitDays, Platzhalter: bitte an den echten Vorlauf anpassen)
+  // plus Wochen bis zur Installation je Produkt (leadWeeks: [von, bis]).
+  installationEstimate: {
+    teWaitDays: 7,
+    disclaimer: 'Unverbindliche Schätzung. Der tatsächliche Installationstermin hängt von Planung, Materialverfügbarkeit und Netzbetreiber ab.',
+  },
+
   // Standorte. Welche PLZ zu welchem Standort gehört, steht in te-plz-gebiete.js.
   regions: {
     muenster: { label: 'Münster' },
@@ -26,6 +34,7 @@ const TE_CONFIG = {
     pv: {
       label: 'Photovoltaik',
       title: 'Technische Erfassung PV',
+      leadWeeks: [4, 6],
       description: 'Aufnahme von Dach, Zählerplatz und Leitungswegen für die Solaranlage.',
       links: {
         muenster: 'https://calendly.com/d/dvsh-d7q-jzx/1komma5-munster-technische-erfassung-pv',
@@ -35,6 +44,7 @@ const TE_CONFIG = {
     wp: {
       label: 'Wärmepumpe',
       title: 'Technische Erfassung Wärmepumpe',
+      leadWeeks: [8, 10],
       description: 'Aufnahme von Heizraum, Hydraulik und Aufstellort für die Wärmepumpe.',
       // Rückfrage nach der Auswahl. Bei "Ja" wird statt des Produkts die Variante gebucht.
       // `regions`: nur dort ist die Frage relevant (Möhnesee bietet keine Dachzentrale an).
@@ -63,6 +73,7 @@ const TE_CONFIG = {
     wp_dach: {
       label: 'Wärmepumpe',
       title: 'Technische Erfassung Wärmepumpe (Dachzentrale)',
+      leadWeeks: [8, 10],
       description: 'Aufnahme von Dachzentrale, Hydraulik und Aufstellort für die Wärmepumpe.',
       links: {
         muenster: 'https://calendly.com/d/dtxj-87z-p43/1komma5-munster-technische-erfassung-dachzentrale',
@@ -173,6 +184,31 @@ function unavailableHtml(keys) {
     </div>`;
 }
 
+// ISO-Kalenderwoche eines Datums.
+function isoWeek(date) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+}
+
+function estimateHtml(product) {
+  if (!product.leadWeeks) return '';
+  const cfg = TE_CONFIG.installationEstimate;
+  const base = new Date();
+  base.setDate(base.getDate() + cfg.teWaitDays);
+  const kw = (weeks) => {
+    const d = new Date(base);
+    d.setDate(d.getDate() + weeks * 7);
+    return isoWeek(d);
+  };
+  const from = kw(product.leadWeeks[0]);
+  const to = kw(product.leadWeeks[1]);
+  const text = from === to ? `KW ${from}` : `KW ${from} bis ${to}`;
+  return `<p class="te-estimate"><strong>Deine Installation kann in ${text} stattfinden.</strong></p>`;
+}
+
 function showResult(area, productKeys, extraHtml) {
   const regionKey = area.region;
   const region = TE_CONFIG.regions[regionKey];
@@ -188,6 +224,7 @@ function showResult(area, productKeys, extraHtml) {
         <span class="badge">${product.label}</span>
         <h3>${product.title}</h3>
         <p>${product.description}</p>
+        ${estimateHtml(product)}
         <div class="booking-links booking-links--single">${action}</div>
       </article>`;
   }).join('');
@@ -209,6 +246,7 @@ function showResult(area, productKeys, extraHtml) {
     ${outerNotice}
     <div class="te-result__head">${head}</div>
     <div class="grid ${productKeys.length > 1 ? 'grid--2' : ''}">${cards}</div>
+    ${productKeys.some((k) => resolveProduct(k, regionKey).leadWeeks) ? `<p class="field-hint te-estimate-note">${escapeHtml(TE_CONFIG.installationEstimate.disclaimer)}</p>` : ''}
     <div class="te-embed" id="te-embed" hidden></div>`;
   resultBox.hidden = false;
   resultBox.focus({ preventScroll: true });
