@@ -216,8 +216,7 @@ function showResult(area, productKeys, extraHtml) {
     const product = resolveProduct(key, regionKey);
     const link = product.links[regionKey];
     const action = link
-      ? `<button class="button internal-booking-button" type="button" data-embed="${escapeHtml(link)}" data-title="${escapeHtml(product.title)}">Kalender hier öffnen ${calendarIcon}</button>
-         <a class="te-newtab" href="${escapeHtml(link)}" target="_blank" rel="noopener">In neuem Tab öffnen</a>`
+      ? `<button class="button internal-booking-button" type="button" data-embed="${escapeHtml(link)}" data-title="${escapeHtml(product.title)}">Kalender hier öffnen ${calendarIcon}</button>`
       : '<p class="field-error">Für diesen Standort ist noch kein Link hinterlegt.</p>';
     return `
       <article class="card card--quiet">
